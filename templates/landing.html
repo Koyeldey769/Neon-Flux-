@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Flux | Digital Experience</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600&family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #030303;
+        --surface: #0a0a0a;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-hover: rgba(255, 255, 255, 0.3);
+        --text-main: #ededed;
+        --text-muted: #666666;
+        --accent: #00d2ff;
+        --secondary: #bd00ff;
+      }
+
+      * {
+        box-sizing: border-box;
+        cursor: none;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg);
+        font-family: "Manrope", sans-serif;
+        color: var(--text-main);
+        overflow-x: hidden;
+      }
+
+      /* --- OPTIMIZED GRAIN (No Lag) --- */
+      .grain {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        /* Lightweight Noise Image instead of SVG Filter */
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        opacity: 0.05;
+        pointer-events: none;
+        z-index: 9998;
+      }
+
+      /* --- FLUID SNAKE CURSOR (Fun & Fast) --- */
+      .cursor-trail {
+        position: fixed;
+        pointer-events: none;
+        z-index: 10000;
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+        border-radius: 50%;
+        transition: 0.1s ease-out;
+        mix-blend-mode: exclusion;
+      }
+
+      .cursor-main {
+        position: fixed;
+        pointer-events: none;
+        z-index: 10001;
+        width: 10px;
+        height: 10px;
+        background: white;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* --- TYPOGRAPHY --- */
+      h1,
+      h2,
+      h3,
+      .brand-font {
+        font-family: "Syne", sans-serif;
+        margin: 0;
+        line-height: 0.95;
+      }
+      .mono {
+        font-family: "Space Mono", monospace;
+      }
+      p {
+        line-height: 1.6;
+        color: var(--text-muted);
+        font-weight: 300;
+        font-size: 1.1rem;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+
+      /* --- NAV --- */
+      nav {
+        padding: 30px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(3, 3, 3, 0.8);
+      }
+      .logo {
+        font-weight: 800;
+        font-size: 1.4rem;
+        letter-spacing: -1px;
+        text-transform: uppercase;
+      }
+      .nav-right {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .nav-btn {
+        border: 1px solid var(--border);
+        padding: 12px 30px;
+        border-radius: 50px;
+        transition: 0.3s;
+        background: var(--text-main);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      .nav-btn:hover {
+        background: transparent;
+        color: white;
+        border-color: white;
+        transform: scale(1.05);
+      }
+
+      /* --- HERO --- */
+      header {
+        padding: 160px 0 120px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      h1 {
+        font-size: clamp(4rem, 13vw, 11rem);
+        text-transform: uppercase;
+        letter-spacing: -4px;
+        z-index: 2;
+        color: #fff;
+        position: relative;
+        will-change: transform; /* Optimization */
+      }
+      h1:hover {
+        color: var(--accent);
+      }
+
+      .hero-sub {
+        font-size: 1.5rem;
+        color: var(--text-muted);
+        max-width: 600px;
+        margin: 30px auto 0;
+        font-weight: 300;
+      }
+      .hero-orb {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(0, 210, 255, 0.15),
+          transparent 60%
+        );
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        filter: blur(80px);
+        will-change: transform;
+      }
+
+      /* --- MARQUEE --- */
+      .marquee-container {
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 20px 0;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .marquee-content {
+        display: flex;
+        gap: 60px;
+        white-space: nowrap;
+        animation: scroll 30s linear infinite;
+        will-change: transform;
+      }
+      .marquee-item {
+        font-family: "Syne";
+        font-size: 3rem;
+        text-transform: uppercase;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+      }
+      @keyframes scroll {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* --- BENTO GRID --- */
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        margin-bottom: 60px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+      }
+      .section-title {
+        font-size: 4rem;
+        letter-spacing: -2px;
+      }
+
+      .bento-section {
+        padding: 120px 0;
+      }
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        grid-auto-rows: 380px;
+        gap: 20px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .card:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      .card-1 {
+        grid-column: span 7;
+      }
+      .card-2 {
+        grid-column: span 5;
+        background: #dedede;
+        color: #000;
+      }
+      .card-2 p {
+        color: #555;
+      }
+      .card-3 {
+        grid-column: span 4;
+      }
+      .card-4 {
+        grid-column: span 4;
+      }
+      .card-5 {
+        grid-column: span 4;
+        background: var(--accent);
+        color: #000;
+      }
+      .card-5 p {
+        color: rgba(0, 0, 0, 0.7);
+      }
+      .card h3 {
+        font-size: 2rem;
+        margin-bottom: 15px;
+        z-index: 1;
+      }
+      .card p {
+        z-index: 1;
+        font-size: 1rem;
+      }
+      .card-number {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        opacity: 0.3;
+        font-family: "Syne";
+      }
+
+      /* --- GLOBAL NETWORK MAP --- */
+      .map-section {
+        padding: 100px 0;
+        background: radial-gradient(circle at center, #111, #030303);
+        overflow: hidden;
+      }
+      .map-container {
+        position: relative;
+        width: 100%;
+        height: 500px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background-image: radial-gradient(#333 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+      .map-dot {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--accent);
+        border-radius: 50%;
+        box-shadow: 0 0 15px var(--accent);
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(2);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* --- VISUAL ARCHIVE --- */
+      .archive-section {
+        padding: 80px 0;
+        overflow: hidden;
+      }
+      .archive-track {
+        display: flex;
+        gap: 20px;
+        padding: 0 40px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .archive-track::-webkit-scrollbar {
+        display: none;
+      }
+      .archive-item {
+        min-width: 400px;
+        height: 500px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        position: relative;
+        transition: 0.3s;
+        overflow: hidden;
+        display: flex;
+        align-items: end;
+        padding: 30px;
+      }
+      .archive-item:hover {
+        transform: scale(0.98);
+        border-color: var(--accent);
+      }
+      .archive-visual {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0.6;
+        transition: 0.5s;
+      }
+      .archive-item:hover .archive-visual {
+        opacity: 0.9;
+        transform: scale(1.1);
+      }
+      .vis-1 {
+        background: radial-gradient(circle at center, #00d2ff, #000);
+      }
+      .vis-2 {
+        background: conic-gradient(from 0deg, #ff0055, #000, #ff0055);
+      }
+      .vis-3 {
+        background: linear-gradient(45deg, #00ff88, #000);
+      }
+      .archive-label {
+        position: relative;
+        z-index: 1;
+        font-family: "Syne";
+        font-size: 2rem;
+      }
+
+      /* --- SYSTEM CORE --- */
+      .core-section {
+        padding: 120px 0;
+        border-top: 1px solid var(--border);
+      }
+      .core-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+      }
+      .tech-detail h3 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        color: var(--accent);
+      }
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        padding: 15px 0;
+      }
+
+      /* --- TERMINAL --- */
+      .terminal-section {
+        padding: 80px 0;
+      }
+      .terminal-window {
+        background: #0d0d0d;
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 20px;
+        font-family: "Space Mono", monospace;
+        color: #0f0;
+        font-size: 0.9rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      }
+      .terminal-header {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #333;
+      }
+      .code-line {
+        margin-bottom: 5px;
+        opacity: 0.8;
+      }
+      .blink {
+        animation: blink 1s infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* --- THE LAB --- */
+      .lab-section {
+        padding: 100px 0;
+        position: relative;
+      }
+      #lab-canvas {
+        width: 100%;
+        height: 400px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: #080808;
+      }
+      .lab-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        pointer-events: none;
+      }
+
+      /* --- FOOTER --- */
+      footer {
+        padding: 80px 0;
+        border-top: 1px solid var(--border);
+        text-align: center;
+      }
+      .footer-cta {
+        font-size: 12vw;
+        line-height: 0.8;
+        margin-bottom: 50px;
+        opacity: 0.2;
+        font-family: "Syne";
+      }
+      .footer-links a {
+        margin: 0 20px;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 900px) {
+        .bento-grid,
+        .core-grid {
+          grid-template-columns: 1fr;
+          height: auto;
+        }
+        h1 {
+          font-size: 16vw;
+        }
+        .nav-right {
+          display: none;
+        }
+        .archive-item {
+          min-width: 300px;
+          height: 400px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cursor-container"></div>
+    <div class="cursor-main" id="cursor-main"></div>
+
+    <div class="grain"></div>
+
+    <nav class="container">
+      <div class="logo">Neon Flux ®</div>
+      <div class="nav-right">
+        <a href="/about" class="hover-trigger">About</a>
+        <a href="/contact" class="hover-trigger">Contact</a>
+        <a href="#lab" class="hover-trigger">The Lab</a>
+        <a href="/experience" class="nav-btn hover-trigger">Start App</a>
+      </div>
+    </nav>
+
+    <header class="container">
+      <div class="hero-orb" id="hero-orb"></div>
+      <h1 class="hover-trigger">Digital<br />Alchemy</h1>
+      <p class="hero-sub">
+        The intersection of fluid physics and computer vision. <br />Transform
+        your webcam feed into a generative masterpiece.
+      </p>
+    </header>
+
+    <div class="marquee-container">
+      <div class="marquee-content">
+        <div class="marquee-item">Interactive •</div>
+        <div class="marquee-item">WebGL •</div>
+        <div class="marquee-item">Generative Art •</div>
+        <div class="marquee-item">Physics Engine •</div>
+        <div class="marquee-item">Interactive •</div>
+        <div class="marquee-item">WebGL •</div>
+      </div>
+    </div>
+
+    <section class="container bento-section" id="features">
+      <div class="section-header">
+        <h2 class="section-title">System<br />Modules</h2>
+        <div style="text-align: right">
+          <p class="mono">SYS_VER: 2.4.0</p>
+          <p class="mono">STATUS: ONLINE</p>
+        </div>
+      </div>
+      <div class="bento-grid">
+        <div class="card card-1 hover-trigger">
+          <span class="card-number">01</span>
+          <div>
+            <h3>Repulsion Engine</h3>
+            <p>
+              Advanced collision detection calculates 8,000 particle
+              trajectories in real-time.
+            </p>
+          </div>
+        </div>
+        <div class="card card-2 hover-trigger">
+          <span class="card-number" style="color: #000">02</span>
+          <div style="margin-top: auto">
+            <h3>Tech Stack</h3>
+            <p>Three.js r160 / MediaPipe / Flask</p>
+          </div>
+        </div>
+        <div class="card card-3 hover-trigger">
+          <span class="card-number">03</span>
+          <div>
+            <h3>Gravity Well</h3>
+            <p>Simulates a black hole event when a closed fist is detected.</p>
+          </div>
+        </div>
+        <div class="card card-4 hover-trigger">
+          <span class="card-number">04</span>
+          <div style="margin: auto 0">
+            <h3 style="font-size: 3.5rem">
+              60<span style="font-size: 1.5rem; color: var(--text-muted)"
+                >FPS</span
+              >
+            </h3>
+            <p>GPU Accelerated.</p>
+          </div>
+        </div>
+        <div class="card card-5 hover-trigger">
+          <a
+            href="/experience"
+            style="
+              width: 100%;
+              height: 100%;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+            "
+          >
+            <div
+              style="
+                background: #000;
+                color: #fff;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+              "
+            >
+              ↗
+            </div>
+            <div>
+              <h3>Launch</h3>
+              <p>Initialize Protocol.</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="archive-section">
+      <div class="container" style="margin-bottom: 40px">
+        <h2 class="section-title">Visual Archive</h2>
+      </div>
+      <div class="archive-track">
+        <div class="archive-item hover-trigger">
+          <div class="archive-visual vis-1"></div>
+          <div class="archive-label">01 // NEBULA</div>
+        </div>
+        <div class="archive-item hover-trigger">
+          <div class="archive-visual vis-2"></div>
+          <div class="archive-label">02 // VOID</div>
+        </div>
+        <div class="archive-item hover-trigger">
+          <div class="archive-visual vis-3"></div>
+          <div class="archive-label">03 // HELIX</div>
+        </div>
+        <div class="archive-item hover-trigger">
+          <div class="archive-visual vis-1"></div>
+          <div class="archive-label">04 // ORBIT</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container core-section" id="core">
+      <div class="core-grid">
+        <div class="tech-detail">
+          <h3>Edge Intelligence</h3>
+          <p>
+            Neon Flux processes all computer vision tasks locally. Your video
+            feed is analyzed by a TensorFlow Lite model running directly in your
+            browser's WASM thread.
+          </p>
+          <div class="stat-row"><span>Latency</span><span>&lt; 12ms</span></div>
+          <div class="stat-row">
+            <span>Privacy</span><span>100% Local</span>
+          </div>
+        </div>
+        <div class="tech-detail">
+          <h3>Physics Simulation</h3>
+          <p>
+            Utilizing a custom GLSL shader pipeline to handle velocity,
+            friction, and collision for over 10,000 individual entities without
+            dropping frames.
+          </p>
+          <div class="stat-row"><span>Particles</span><span>10k+</span></div>
+          <div class="stat-row"><span>Compute</span><span>WebGL 2.0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-section" id="network">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Live Network</h2>
+          <p>Real-time active nodes.</p>
+        </div>
+        <div class="map-container" id="map-container"></div>
+      </div>
+    </section>
+
+    <section class="container terminal-section">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="dot" style="background: #ff5f56"></div>
+          <div class="dot" style="background: #ffbd2e"></div>
+          <div class="dot" style="background: #27c93f"></div>
+        </div>
+        <div class="code-line">npm install neon-flux-engine</div>
+        <div class="code-line">> Installing core physics... [OK]</div>
+        <div class="code-line">> Loading MediaPipe Vision... [OK]</div>
+        <div class="code-line">> Initializing GPU buffers... [OK]</div>
+        <div class="code-line">user@neon:~$ <span class="blink">_</span></div>
+      </div>
+    </section>
+
+    <section class="container lab-section" id="lab">
+      <div class="section-header">
+        <h2 class="section-title">The Lab</h2>
+        <p>Interactive Canvas Playground.</p>
+      </div>
+      <div style="position: relative">
+        <canvas id="lab-canvas" class="hover-trigger"></canvas>
+        <div class="lab-overlay">
+          <h3 class="mono">MOVE CURSOR TO DISTORT</h3>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <div class="footer-cta">NEON FLUX</div>
+        <div class="footer-links">
+          <a href="#" class="hover-trigger">Github</a>
+          <a href="#" class="hover-trigger">Twitter</a>
+          <a href="#" class="hover-trigger">Discord</a>
+        </div>
+        <p style="margin-top: 40px; font-size: 0.8rem; color: #444">
+          © 2025 NEON FLUX | TYPE "NEON" FOR HACK
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // 1. OPTIMIZED SNAKE CURSOR (LAG FREE)
+      const cursorContainer = document.getElementById("cursor-container");
+      const cursorMain = document.getElementById("cursor-main");
+      const trailCount = 20; // Number of trail dots
+      const dots = [];
+      let mouseX = 0,
+        mouseY = 0;
+
+      // Init Trail Dots
+      for (let i = 0; i < trailCount; i++) {
+        const d = document.createElement("div");
+        d.className = "cursor-trail";
+        d.style.opacity = (1 - i / trailCount) * 0.5; // Fade out tail
+        d.style.transform = `scale(${1 - i / trailCount})`; // Shrink tail
+        cursorContainer.appendChild(d);
+        dots.push({ el: d, x: 0, y: 0 });
+      }
+
+      window.addEventListener("mousemove", (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        // Main dot follows instantly
+        cursorMain.style.left = `${mouseX}px`;
+        cursorMain.style.top = `${mouseY}px`;
+      });
+
+      // Animation Loop for Smooth Trail
+      function animateCursor() {
+        let x = mouseX;
+        let y = mouseY;
+
+        dots.forEach((dot, index) => {
+          // Lerp (Linear Interpolation) for smooth following
+          // The further back the dot, the slower it moves (0.3 is speed)
+          dot.x += (x - dot.x) * 0.3;
+          dot.y += (y - dot.y) * 0.3;
+
+          dot.el.style.left = `${dot.x}px`;
+          dot.el.style.top = `${dot.y}px`;
+
+          // Set target for next dot to be current dot
+          x = dot.x;
+          y = dot.y;
+        });
+
+        requestAnimationFrame(animateCursor);
+      }
+      animateCursor();
+
+      // 2. OPTIMIZED PARALLAX
+      const heroOrb = document.getElementById("hero-orb");
+      window.addEventListener("mousemove", (e) => {
+        requestAnimationFrame(() => {
+          const x = (window.innerWidth - e.pageX * 2) / 30;
+          const y = (window.innerHeight - e.pageY * 2) / 30;
+          heroOrb.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+        });
+      });
+
+      // 3. MAP GENERATOR
+      const mapContainer = document.getElementById("map-container");
+      for (let i = 0; i < 15; i++) {
+        const dot = document.createElement("div");
+        dot.classList.add("map-dot");
+        dot.style.left = Math.random() * 90 + 5 + "%";
+        dot.style.top = Math.random() * 80 + 10 + "%";
+        dot.style.animationDelay = Math.random() * 2 + "s";
+        mapContainer.appendChild(dot);
+      }
+
+      // 4. OPTIMIZED CANVAS LAB
+      const canvas = document.getElementById("lab-canvas");
+      const ctx = canvas.getContext("2d");
+      function resize() {
+        canvas.width = canvas.parentElement.offsetWidth;
+        canvas.height = 400;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Canvas loop (Throttled grid size for speed)
+      function animateLab() {
+        ctx.fillStyle = "#080808";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Increased grid size to 40px for better performance
+        for (let x = 0; x <= canvas.width; x += 40) {
+          for (let y = 0; y <= canvas.height; y += 40) {
+            const rect = canvas.getBoundingClientRect();
+            const dx = x - (mouseX - rect.left);
+            const dy = y - (mouseY - rect.top);
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            let drawX = x;
+            let drawY = y;
+
+            if (dist < 200) {
+              const force = (200 - dist) / 200;
+              drawX -= dx * force * 0.4;
+              drawY -= dy * force * 0.4;
+              ctx.fillStyle = "#00d2ff";
+            } else {
+              ctx.fillStyle = "#222";
+            }
+            ctx.fillRect(drawX, drawY, 3, 3);
+          }
+        }
+        requestAnimationFrame(animateLab);
+      }
+      animateLab();
+
+      // 5. SECRET "NEON" CODE (Fun)
+      let secretCode = [];
+      const targetCode = ["n", "e", "o", "n"];
+      window.addEventListener("keydown", (e) => {
+        secretCode.push(e.key);
+        if (secretCode.length > 4) secretCode.shift();
+        if (JSON.stringify(secretCode) === JSON.stringify(targetCode)) {
+          alert("SYSTEM HACKED: OVERDRIVE ENGAGED");
+          document.documentElement.style.filter =
+            "invert(1) hue-rotate(180deg)";
+        }
+      });
+    </script>
+  </body>
+</html>
